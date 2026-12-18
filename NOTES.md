@@ -94,6 +94,6 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. On utilise des nombres entiers pour éviter les erreurs de précision des nombres décimaux. En PHP, `0.1 + 0.2 == 0.3` retourne `false`, car les nombres à virgule sont parfois stockés avec une petite approximation. En utilisant des entiers, on évite ces erreurs dans les calculs d'argent.
+2. On conserve la réservation avec le statut `annulee` pour garder son historique. Si on supprimait la ligne, on perdrait les informations sur le client, les dates de réservation, le nombre de couverts et le montant payé. On pourrait également perdre la trace de l'annulation et du remboursement.
+3. Passer la date du jour en paramètre permet de contrôler la date utilisée pendant les tests et d'obtenir toujours les mêmes résultats, même si les tests sont exécutés à des jours différents. Cela permet aussi de tester facilement plusieurs situations sans modifier l'horloge du serveur.
