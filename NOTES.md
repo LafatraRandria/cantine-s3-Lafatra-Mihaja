@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A |Randriambelomanana Lafatra Henintsoa Elinah Arthure| ETU4858 | LafatraRandria|
+| Étudiant B |Ratovonirina Soahary Mihaja | ETU4828 | ratovinirinam0-crypto|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/LafatraRandria/cantine-s3-Lafatra-Mihaja.git
 
 ---
 
@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles HTML (type="number", type="date", maxlength) sont uniquement indicatifs et faciles à contourner (requête POST directe, modification du formulaire dans les outils développeur, formats différents selon la locale). De plus, l'énoncé impose des champs en texte libre pour tester des saisies invalides, et la sécurité/intégrité des données doit toujours être garantie côté serveur en PHP.
+2. Elle est appliquée dans la requête SQL de disponibilité (R4) via le filtre WHERE statut = 'confirmee' lors du calcul de SUM(couverts) par jour. Si on l'oubliait, des places déjà libérées resteraient comptabilisées : Mme Hanta verrait des refus abusifs (« plus de place ») alors que la cuisine peut encore servir les groupes.
+3. Un ordre fixe garantit un comportement prévisible, reproductible entre les tests et évite de manipuler des données déjà invalides (par exemple, tenter de parser ou comparer des dates avant de vérifier leur format, ou interroger la base avec un menu inexistant).
 
 ### Niveau 2
 

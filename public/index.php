@@ -62,7 +62,7 @@ Flight::route('POST /reserver', function () {
 
     $longueurNom = nombreCaracteres($client);
     if ($longueurNom < 1 || $longueurNom > 40) {
-        afficherPage('R3: Le nom du client doit contenir entre 1 et 40 caractères.', 'erreur', $saisie, $dateJour);
+        afficherPage('R1: Le nom du client doit contenir entre 1 et 40 caractères.', 'erreur', $saisie, $dateJour);
         return;
     }
 
