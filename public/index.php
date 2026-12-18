@@ -36,7 +36,6 @@ function afficherPage(?string $message = null, string $type = 'succes', array $s
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
-// Page d'accueil : formulaire de réservation et liste des réservations.
 Flight::route('GET /', function () {
     afficherPage();
 });
@@ -75,10 +74,12 @@ Flight::route('POST /reserver', function () {
 
     $requeteMenu = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
     $requeteMenu->execute([':code' => $menu]);
-    if ($requeteMenu->fetchColumn() === false) {
+    $prixCouvert = $requeteMenu->fetchColumn();
+    if ($prixCouvert === false) {
         afficherPage('R1: Le menu choisi n’existe pas.', 'erreur', $saisie, $dateJour);
         return;
     }
+    $prixCouvert = (int) $prixCouvert;
 
     if (!dateValide($dateDebutTexte) || !dateValide($dateFinTexte)) {
         afficherPage('R2 : les dates doivent exister et être au format AAAA-MM-JJ.', 'erreur', $saisie, $dateJour);
@@ -99,7 +100,6 @@ Flight::route('POST /reserver', function () {
         afficherPage('R2 : une réservation ne peut pas dépasser 5 jours.', 'erreur', $saisie, $dateJour);
         return;
     }
-
 
     if (!dateValide($dateJour)) {
         afficherPage('R3 : la date du jour doit être au format AAAA-MM-JJ.', 'erreur', $saisie, '2026-03-02');
@@ -135,26 +135,23 @@ Flight::route('POST /reserver', function () {
     }
 
     $nombreRepas = $couverts * $nombreJours;
-    $montant = $nombreRepas * (int) $prixCouvert;
+    $montant = $nombreRepas * $prixCouvert;
 
     if ($ecart >= 2 && $ecart <= 4) {
         $montant = $montant + intdiv($montant * 10, 100);
     }
 
-
     if ($nombreRepas >= 100) {
         $montant = $montant - intdiv($montant * 10, 100);
     }
 
-    // R7 : arrondi à la centaine d'Ariary supérieure.
     $montant = intdiv($montant + 99, 100) * 100;
-
 
     $insertion = $pdo->prepare(
         "INSERT INTO reservations
         (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, remboursement)
         VALUES
-        (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation, 0)"
+        (:client, :menu, :couverts, :date_debut, :date_fin, :montant, 'confirmee', :date_reservation, 0)"
     );
 
     $insertion->execute([
@@ -163,10 +160,11 @@ Flight::route('POST /reserver', function () {
         ':couverts' => $couverts,
         ':date_debut' => $dateDebutTexte,
         ':date_fin' => $dateFinTexte,
+        ':montant' => $montant,
         ':date_reservation' => $dateJour,
     ]);
 
-    afficherPage('Réservation enregistrée (montant 0 Ar).', 'succes', [], $dateJour);
+    afficherPage('Réservation enregistrée (montant ' . number_format($montant, 0, '', ' ') . ' Ar).', 'succes', [], $dateJour);
 });
 
 Flight::route('POST /annuler/@id', function (string $id) {
