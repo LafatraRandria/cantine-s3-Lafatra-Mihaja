@@ -11,4 +11,3 @@
 | 2 | 2026-12-18 15:11 | Gemini | comment utiliser preg_match_all et mb_strlen($texte, 'UTF-8') | gardée | Tests N1-01 à N1-09 + INSERT à 0 |  |
 | 3 | 2026-12-18 15:31 | Gemini |  A quoi sert DateTimeImmutable?| gardée | Tests N1-10 à N1-14 |  |
 
-
