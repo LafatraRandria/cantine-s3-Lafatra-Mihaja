@@ -12,4 +12,7 @@
 |---|---|---|---|---|
 | 2026-12-18 14:13 | Dépôt public créé, premier commit « Projet de départ » | | Page d'accueil affichée | Mihaja a cloné le dépôt et lancé la page : elle voit la même liste de 10 réservations |
 | 2026-12-18 14:46| T1 : route POST /reserver (lecture, INSERT montant 0, message) | | ligne insérée avec `statut = 'confirmee'`, `montant = 0`, `remboursement = 0`e | Relu par Mihaja |
+| 2026-12-18 15:10| R1 : validation nom, couverts et menu dans POST /reserver | | N1-01 à N1-09| Relu par Mihaja |
+| 2026-12-18 15:30| R2 : dates, ordre, durée ≤ 5 j | | N1-10 à N1-14| Relu par Mihaja |
+
  

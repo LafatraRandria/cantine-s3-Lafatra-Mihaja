@@ -6,6 +6,20 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
 
+function nombreCaracteres(string $texte): int
+{
+    $resultat = preg_match_all('/./us', $texte, $correspondances);
+
+    return $resultat === false ? 0 : $resultat;
+}
+
+function dateValide(string $texte): bool
+{
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $texte);
+
+    return $date !== false && $date->format('Y-m-d') === $texte;
+}
+
 function afficherPage(?string $message = null, string $type = 'succes', array $saisie = [], string $dateJour = '2026-03-02'): void
 {
     $pdo = Database::connexion();
@@ -27,7 +41,6 @@ Flight::route('GET /', function () {
     afficherPage();
 });
 
-// T1 
 Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
     $donnees = Flight::request()->data->getData();
@@ -47,6 +60,46 @@ Flight::route('POST /reserver', function () {
         'date_fin' => $dateFinTexte,
     ];
 
+    $longueurNom = nombreCaracteres($client);
+    if ($longueurNom < 1 || $longueurNom > 40) {
+        afficherPage('R3: Le nom du client doit contenir entre 1 et 40 caractères.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    if ($couvertsTexte === '' || !ctype_digit($couvertsTexte) || (int) $couvertsTexte < 1 || (int) $couvertsTexte > 50) {
+        afficherPage('R1: Le nombre de couverts doit être un entier entre 1 et 50.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    $couverts = (int) $couvertsTexte;
+
+    $requeteMenu = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+    $requeteMenu->execute([':code' => $menu]);
+    if ($requeteMenu->fetchColumn() === false) {
+        afficherPage('R1: Le menu choisi n’existe pas.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    if (!dateValide($dateDebutTexte) || !dateValide($dateFinTexte)) {
+        afficherPage('R2 : les dates doivent exister et être au format AAAA-MM-JJ.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    $dateDebut = new DateTimeImmutable($dateDebutTexte);
+    $dateFin = new DateTimeImmutable($dateFinTexte);
+    $differencePeriode = (int) $dateDebut->diff($dateFin)->format('%r%a');
+
+    if ($differencePeriode < 0) {
+        afficherPage('R2 : la date de fin ne peut pas être avant la date de début.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    $nombreJours = $differencePeriode + 1;
+    if ($nombreJours > 5) {
+        afficherPage('R2 : une réservation ne peut pas dépasser 5 jours.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
     $insertion = $pdo->prepare(
         "INSERT INTO reservations
         (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, remboursement)
@@ -57,7 +110,7 @@ Flight::route('POST /reserver', function () {
     $insertion->execute([
         ':client' => $client,
         ':menu' => $menu,
-        ':couverts' => (int) $couvertsTexte,
+        ':couverts' => $couverts,
         ':date_debut' => $dateDebutTexte,
         ':date_fin' => $dateFinTexte,
         ':date_reservation' => $dateJour,
