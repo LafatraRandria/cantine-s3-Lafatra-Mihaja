@@ -134,6 +134,22 @@ Flight::route('POST /reserver', function () {
         $jour = $jour->modify('+1 day');
     }
 
+    $nombreRepas = $couverts * $nombreJours;
+    $montant = $nombreRepas * (int) $prixCouvert;
+
+    if ($ecart >= 2 && $ecart <= 4) {
+        $montant = $montant + intdiv($montant * 10, 100);
+    }
+
+
+    if ($nombreRepas >= 100) {
+        $montant = $montant - intdiv($montant * 10, 100);
+    }
+
+    // R7 : arrondi à la centaine d'Ariary supérieure.
+    $montant = intdiv($montant + 99, 100) * 100;
+
+
     $insertion = $pdo->prepare(
         "INSERT INTO reservations
         (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, remboursement)
