@@ -1,0 +1,15 @@
+# Journal de travail : ETU4858
+
+- **Nom et prénom** : Randriambelomanana Lafatra Henintsoa Elinah Arthure
+- **Numéro d'étudiant** : ETU4858
+- **Rôle dans le binôme** : A
+- **Dépôt** : https://github.com/LafatraRandria/cantine-s3-Lafatra-Mihaja.git
+- **Binôme** : Ratovonirina Soahary Mihaja (ETU4828)
+
+## Journal des tâches
+
+| Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
+|---|---|---|---|---|
+| 2026-12-18 14:13 | Dépôt public créé, premier commit « Projet de départ » | | Page d'accueil affichée | Mihaja a cloné le dépôt et lancé la page : elle voit la même liste de 10 réservations |
+| 2026-12-18 14:46| T1 : route POST /reserver (lecture, INSERT montant 0, message) | | ligne insérée avec `statut = 'confirmee'`, `montant = 0`, `remboursement = 0`e | Relu par Mihaja |
+ 
