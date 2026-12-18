@@ -100,6 +100,40 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+
+    if (!dateValide($dateJour)) {
+        afficherPage('R3 : la date du jour doit être au format AAAA-MM-JJ.', 'erreur', $saisie, '2026-03-02');
+        return;
+    }
+
+    $dateDuJour = new DateTimeImmutable($dateJour);
+    $ecart = (int) $dateDuJour->diff($dateDebut)->format('%r%a');
+
+    if ($ecart < 2) {
+        afficherPage('R3 : le premier jour doit être au moins 2 jours après la date du jour.', 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    $jour = $dateDebut;
+    while ($jour <= $dateFin) {
+        $requeteDisponibilite = $pdo->prepare(
+            "SELECT COALESCE(SUM(couverts), 0)
+             FROM reservations
+             WHERE statut = 'confirmee'
+             AND date_debut <= :jour
+             AND date_fin >= :jour"
+        );
+        $requeteDisponibilite->execute([':jour' => $jour->format('Y-m-d')]);
+        $dejaReserves = (int) $requeteDisponibilite->fetchColumn();
+
+        if ($dejaReserves + $couverts > 120) {
+            afficherPage('R4 : il ne reste pas assez de places pour le ' . $jour->format('Y-m-d') . '.', 'erreur', $saisie, $dateJour);
+            return;
+        }
+
+        $jour = $jour->modify('+1 day');
+    }
+
     $insertion = $pdo->prepare(
         "INSERT INTO reservations
         (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, remboursement)
